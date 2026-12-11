@@ -11,7 +11,7 @@
         <div class="prose prose-neutral max-w-none space-y-6 text-neutral-700 text-sm leading-relaxed">
 
           <p class="text-base text-neutral-600">
-            Laatst bijgewerkt: maart 2026
+            Laatst bijgewerkt: december 2026
           </p>
 
           <p>
@@ -50,8 +50,11 @@
 
           <h2 class="text-xl font-semibold text-neutral-800 mt-8 mb-3">4. Cookies</h2>
           <p>
-            CoachMatch gebruikt geen tracking cookies. We gebruiken alleen essentiële cookies
-            die nodig zijn voor het functioneren van de website.
+            CoachMatch gebruikt geen advertentiecookies. We gebruiken essentiële cookies
+            die nodig zijn voor het functioneren van de website. Daarnaast gebruiken we Google Analytics 4 (GA4)
+            voor geaggregeerde websitestatistieken; GA4 kan analytische cookies (zoals _ga) plaatsen. Je kunt
+            deze blokkeren of verwijderen via je browserinstellingen, of je afmelden met de
+            <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener" class="underline">browserextensie voor het uitschakelen van Google Analytics</a>.
           </p>
 
           <h2 class="text-xl font-semibold text-neutral-800 mt-8 mb-3">5. Jouw rechten (AVG/GDPR)</h2>
