@@ -7,3 +7,12 @@
 
 [functions."follow-up-scheduler"]
   schedule = "0 9 * * *"
+
+# SPA fallback: Vue Router uses HTML5 history mode, so a direct open of a deep
+# link (/coaches, /coach/:id, /privacy, ...) must serve index.html and let the
+# router render the page. Not forced, so real files in dist/ (assets, favicon)
+# are still served as-is; /api/* functions use config.path and are matched first.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
