@@ -29,7 +29,7 @@
             Neem contact op met {{ coach.name }}
           </h1>
           <p class="text-lg text-neutral-600">
-            Vul het formulier in en {{ coach.name.split(' ')[0] }} neemt {{ coach.responseTime }} contact met je op
+            Vul het formulier in en {{ coach.name.split(' ')[0] }} neemt {{ responseTimeText }} contact met je op
           </p>
         </div>
 
@@ -45,7 +45,7 @@
             </div>
             <h2 class="text-2xl font-bold text-neutral-800 text-center mb-3">Je bericht is verstuurd!</h2>
             <p class="text-neutral-700 text-center mb-6">
-              {{ coach.name }} heeft je aanvraag ontvangen en neemt {{ coach.responseTime }} contact met je op via {{ formData.userEmail }}.
+              {{ coach.name }} heeft je aanvraag ontvangen en neemt {{ responseTimeText }} contact met je op via {{ formData.userEmail }}.
             </p>
             <div class="bg-white rounded-xl p-4 mb-4">
               <p class="text-sm text-neutral-600 mb-2">Je aanvraagnummer:</p>
@@ -125,7 +125,7 @@
             >
               <option value="">Selecteer type sessie</option>
               <option value="intake">Vrijblijvend kennismakingsgesprek</option>
-              <option value="regular">Enkele sessie (€{{ coach.price }})</option>
+              <option value="regular">Enkele sessie{{ coach.price ? ` (€${coach.price})` : '' }}</option>
               <option value="package">Pakket van meerdere sessies</option>
             </select>
           </div>
@@ -175,7 +175,7 @@
           </div>
 
           <!-- Price Summary -->
-          <div class="bg-primary-50 border-2 border-primary-200 rounded-xl p-6">
+          <div v-if="coach.price" class="bg-primary-50 border-2 border-primary-200 rounded-xl p-6">
             <div class="flex items-center justify-between mb-2">
               <span class="text-neutral-700 font-medium">Prijs per sessie</span>
               <span class="text-2xl font-bold text-neutral-800">€{{ coach.price }}</span>
@@ -232,10 +232,28 @@
           <svg class="w-8 h-8 text-accent-500 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
-          <p class="text-sm font-medium text-neutral-700">Reactie {{ coach.responseTime }}</p>
+          <p class="text-sm font-medium text-neutral-700">Reactie {{ responseTimeText }}</p>
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <div v-else-if="coachesStore.loading" class="min-h-screen flex items-center justify-center">
+    <p class="text-neutral-500 text-lg">Laden...</p>
+  </div>
+
+  <!-- Not Found / Error State -->
+  <div v-else class="min-h-screen flex items-center justify-center px-4">
+    <div class="text-center">
+      <p class="text-xl text-neutral-600 mb-4">{{ coachesStore.error || 'Coach niet gevonden' }}</p>
+      <button
+        @click="$router.push('/coaches')"
+        class="text-primary-600 hover:text-primary-700 font-medium underline"
+      >
+        Terug naar overzicht
+      </button>
     </div>
   </div>
 </template>
@@ -259,6 +277,9 @@ const coachId = computed(() => parseInt(route.params.id))
 
 // Get coach data
 const coach = computed(() => coachesStore.getCoachById(coachId.value))
+
+// Falls back when the coach has no known response time
+const responseTimeText = computed(() => coach.value?.responseTime || 'zo snel mogelijk')
 
 // Form state — pre-fill name + email from questionnaire store if available
 const formData = ref({
@@ -336,24 +357,26 @@ const submitForm = async () => {
       }),
     })
 
-    const data = await response.json()
-
     if (!response.ok) {
-      throw new Error(data.error || 'Er ging iets mis. Probeer het opnieuw.')
+      throw new Error(`contact ${response.status}`)
     }
+    const data = await response.json()
 
     bookingId.value = data.leadToken
     submitted.value = true
     window.scrollTo({ top: 0, behavior: 'smooth' })
   } catch (err) {
-    submitError.value = err.message || 'Er ging iets mis. Probeer het opnieuw.'
+    submitError.value = 'Versturen is niet gelukt. Probeer het opnieuw of mail ons via info@tnxz.nl.'
   } finally {
     isSubmitting.value = false
   }
 }
 
-// Scroll to top on mount
-onMounted(() => {
+// Scroll to top on mount and load the coach when opened directly by URL
+onMounted(async () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (!coach.value) {
+    await coachesStore.fetchCoachById(coachId.value)
+  }
 })
 </script>

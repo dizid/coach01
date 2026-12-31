@@ -30,7 +30,7 @@
 
           <!-- Name and Location -->
           <div class="text-center mb-8">
-            <h1 class="text-4xl font-display font-bold text-neutral-800 mb-2">{{ coach.name }}</h1>
+            <h1 class="text-3xl md:text-4xl font-display font-bold text-neutral-800 mb-2 break-words">{{ coach.name }}</h1>
             <p class="text-lg text-neutral-600 flex items-center justify-center gap-2">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
@@ -41,7 +41,7 @@
           </div>
 
           <!-- Stats Row -->
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+          <div class="flex flex-wrap justify-center gap-x-12 gap-y-6 mb-12">
             <!-- Rating -->
             <div class="text-center">
               <div class="flex items-center justify-center gap-1 mb-1">
@@ -54,19 +54,19 @@
             </div>
 
             <!-- Experience -->
-            <div class="text-center">
+            <div v-if="coach.experience" class="text-center">
               <p class="text-2xl font-bold text-neutral-800 mb-1">{{ coach.experience }} jaar</p>
               <p class="text-sm text-neutral-600">Ervaring</p>
             </div>
 
             <!-- Sessions -->
-            <div class="text-center">
+            <div v-if="coach.sessionsCompleted" class="text-center">
               <p class="text-2xl font-bold text-neutral-800 mb-1">{{ coach.sessionsCompleted }}+</p>
               <p class="text-sm text-neutral-600">Sessies gegeven</p>
             </div>
 
             <!-- Response Time -->
-            <div class="text-center">
+            <div v-if="coach.responseTime" class="text-center">
               <p class="text-2xl font-bold text-neutral-800 mb-1">{{ coach.responseTime }}</p>
               <p class="text-sm text-neutral-600">Reactietijd</p>
             </div>
@@ -79,7 +79,7 @@
           </div>
 
           <!-- Specialties -->
-          <div class="mb-8">
+          <div v-if="coach.specialties.length" class="mb-8">
             <h2 class="text-2xl font-display font-semibold text-neutral-800 mb-4">Specialisaties</h2>
             <div class="flex flex-wrap gap-3">
               <span
@@ -93,13 +93,13 @@
           </div>
 
           <!-- Approach -->
-          <div class="mb-8">
+          <div v-if="coach.approach" class="mb-8">
             <h2 class="text-2xl font-display font-semibold text-neutral-800 mb-4">Mijn aanpak</h2>
             <p class="text-lg text-neutral-700">{{ coach.approach }}</p>
           </div>
 
           <!-- Certifications -->
-          <div class="mb-8">
+          <div v-if="coach.certifications?.length" class="mb-8">
             <h2 class="text-2xl font-display font-semibold text-neutral-800 mb-4">Certificeringen</h2>
             <ul class="space-y-2">
               <li
@@ -117,7 +117,7 @@
 
           <!-- Languages & Availability -->
           <div class="grid md:grid-cols-2 gap-6 mb-12">
-            <div>
+            <div v-if="coach.languages?.length">
               <h3 class="font-semibold text-neutral-800 mb-3">Talen</h3>
               <div class="flex flex-wrap gap-2">
                 <span
@@ -129,7 +129,7 @@
                 </span>
               </div>
             </div>
-            <div>
+            <div v-if="coach.availability">
               <h3 class="font-semibold text-neutral-800 mb-3">Beschikbaarheid</h3>
               <p class="text-neutral-700">{{ coach.availability }}</p>
             </div>
@@ -140,8 +140,11 @@
             <div class="flex flex-col md:flex-row items-center justify-between gap-6">
               <div>
                 <p class="text-sm text-neutral-600 mb-1">Prijs per sessie</p>
-                <p class="text-4xl font-bold text-neutral-800 mb-1">€{{ coach.price }}</p>
-                <p class="text-neutral-600">{{ coach.priceType }}</p>
+                <template v-if="coach.price">
+                  <p class="text-4xl font-bold text-neutral-800 mb-1">€{{ coach.price }}</p>
+                  <p class="text-neutral-600">{{ coach.priceType }}</p>
+                </template>
+                <p v-else class="text-2xl font-bold text-neutral-800">Op aanvraag</p>
               </div>
               <button
                 @click="contactCoach"
@@ -155,42 +158,6 @@
             </div>
           </div>
 
-        </div>
-      </div>
-
-      <!-- Testimonials Section (placeholder - can be expanded) -->
-      <div class="mt-12 bg-white rounded-3xl shadow-soft-lg p-8 md:p-12">
-        <h2 class="text-3xl font-display font-bold text-neutral-800 mb-6 text-center">
-          Wat anderen zeggen
-        </h2>
-        <div class="grid md:grid-cols-3 gap-6">
-          <div class="bg-primary-50 rounded-2xl p-6">
-            <div class="flex items-center gap-1 mb-3">
-              <svg v-for="i in 5" :key="i" class="w-4 h-4 text-warm-400" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-              </svg>
-            </div>
-            <p class="text-neutral-700 mb-4 italic">"Geweldige coach die echt luistert en praktische adviezen geeft!"</p>
-            <p class="text-sm text-neutral-600 font-medium">- Maria, 34</p>
-          </div>
-          <div class="bg-accent-50 rounded-2xl p-6">
-            <div class="flex items-center gap-1 mb-3">
-              <svg v-for="i in 5" :key="i" class="w-4 h-4 text-warm-400" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-              </svg>
-            </div>
-            <p class="text-neutral-700 mb-4 italic">"Dankzij deze coach heb ik mijn werk-privé balans teruggevonden."</p>
-            <p class="text-sm text-neutral-600 font-medium">- Jan, 42</p>
-          </div>
-          <div class="bg-secondary-50 rounded-2xl p-6">
-            <div class="flex items-center gap-1 mb-3">
-              <svg v-for="i in 5" :key="i" class="w-4 h-4 text-warm-400" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-              </svg>
-            </div>
-            <p class="text-neutral-700 mb-4 italic">"Professioneel, warm en resultaatgericht. Aanrader!"</p>
-            <p class="text-sm text-neutral-600 font-medium">- Sarah, 28</p>
-          </div>
         </div>
       </div>
 

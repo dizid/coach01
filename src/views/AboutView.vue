@@ -1,17 +1,22 @@
 <template>
-<div class="bg-green-300 border-green-600 border-b p-4 m-4 rounded">  
-   <h1 class="text-3xl">Jouw pad naar geluk</h1>
-    <p>De coach die het beste bij jou past is Paul van Schaik in Rotterdam</p>
-    <p>Maak een afspraak op:  <a class="underline text-blue-600 hover:text-blue-800 visited:text-purple-600" href="https://www.earthequalsheaven.com/">Earth = Heaven</a></p>
-   <div>
-    Je hebt aangegeven dat je geluksnivo <span class="text-blue-600/75 font-weight: 600">{{ answerStore.geluk }}</span> is. Door een coachingtraject bij Paul kan dit zeker omhoog!
-   </div>
+  <div class="min-h-screen bg-gradient-to-br from-primary-50 via-white to-accent-50 py-12">
+    <div class="container mx-auto px-4 max-w-3xl">
+      <div class="bg-white rounded-3xl shadow-soft-lg p-8 md:p-12 animate-fade-in">
+        <h1 class="text-3xl md:text-4xl font-display font-bold text-neutral-800 mb-6">Over ons</h1>
+        <p class="text-lg text-neutral-700 mb-4">
+          CoachMatch helpt je een Nederlandse coach te vinden die past bij de gebieden in je leven
+          die aandacht vragen. Je vult een korte vragenlijst in en krijgt coaches te zien die daarbij aansluiten.
+        </p>
+        <p class="text-lg text-neutral-700 mb-8">
+          De gegevens van coaches komen uit openbare bronnen. Kijk daarom altijd zelf of een coach bij je past.
+        </p>
+        <router-link
+          to="/questionnaire"
+          class="inline-block bg-primary-500 hover:bg-primary-600 text-white font-semibold px-6 py-3 rounded-xl"
+        >
+          Start met de vragenlijst
+        </router-link>
+      </div>
+    </div>
   </div>
 </template>
-
-<script setup>
-import { useQuestionStore } from '@/stores/useQuestions'
-
-const answerStore = useQuestionStore()
-
-</script>

@@ -9,7 +9,7 @@
           Jouw perfecte coaches
         </h1>
         <p class="text-xl text-neutral-600 mb-6">
-          We hebben {{ displayedCoaches.length }} coaches gevonden die perfect bij jouw situatie passen
+          We hebben {{ displayedCoaches.length }} coaches gevonden die bij jouw situatie passen
         </p>
 
         <!-- Match Summary -->
@@ -194,9 +194,12 @@
               <!-- Price and CTA -->
               <div class="flex items-center justify-between pt-4 border-t border-neutral-100">
                 <div>
-                  <p class="text-sm text-neutral-500">Vanaf</p>
-                  <p class="text-xl font-bold text-neutral-800">€{{ coach.price }}</p>
-                  <p class="text-xs text-neutral-500">{{ coach.priceType }}</p>
+                  <template v-if="coach.price">
+                    <p class="text-sm text-neutral-500">Vanaf</p>
+                    <p class="text-xl font-bold text-neutral-800">€{{ coach.price }}</p>
+                    <p class="text-xs text-neutral-500">{{ coach.priceType }}</p>
+                  </template>
+                  <p v-else class="text-sm font-medium text-neutral-600">Prijs op aanvraag</p>
                 </div>
                 <button
                   @click.stop="viewCoachDetail(coach.id)"
@@ -240,11 +243,11 @@ const router = useRouter()
 const coachesStore = useCoachesStore()
 const questionStore = useQuestionStore()
 
-// Local filters state
+// Starts from the store so preferences from the questionnaire are visible
 const filters = ref({
-  location: '',
-  maxPrice: null,
-  minRating: 0
+  location: coachesStore.filters.location,
+  maxPrice: coachesStore.filters.maxPrice,
+  minRating: coachesStore.filters.minRating
 })
 
 // Computed properties

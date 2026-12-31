@@ -10,7 +10,8 @@ export const useCoachesStore = defineStore({
 
     state: () => ({
         allCoaches: [],                    // Full list of all coaches (loaded from API)
-        matchedCoaches: [],                // Coaches matched to user answers
+        matchedCoaches: [],                // Top matches for user answers
+        rankedCoaches: [],                 // All coaches scored, best first (filters search this)
         selectedCoach: null,               // Currently selected coach for detail view
         loading: false,                    // Loading state for async operations
         error: null,                       // Error state for async operations
@@ -28,14 +29,17 @@ export const useCoachesStore = defineStore({
          * @returns {Array} Filtered coach list
          */
         filteredCoaches: (state) => {
-            let coaches = state.matchedCoaches.length > 0
-                ? state.matchedCoaches
-                : state.allCoaches
+            // Filter the whole ranking, not just the top 8, so a city or price
+            // filter still finds coaches further down the list
+            const isMatched = state.matchedCoaches.length > 0
+            let coaches = state.rankedCoaches.length > 0
+                ? state.rankedCoaches
+                : isMatched ? state.matchedCoaches : state.allCoaches
 
             // Filter by location
             if (state.filters.location) {
                 coaches = coaches.filter(coach =>
-                    (coach.location || '').toLowerCase().includes(state.filters.location.toLowerCase())
+                    (coach.city || coach.location || '').toLowerCase().includes(state.filters.location.toLowerCase())
                 )
             }
 
@@ -56,7 +60,7 @@ export const useCoachesStore = defineStore({
                 )
             }
 
-            return coaches
+            return isMatched ? coaches.slice(0, 8) : coaches
         },
 
         /**
@@ -74,7 +78,7 @@ export const useCoachesStore = defineStore({
          * @returns {Array} Sorted list of unique locations
          */
         availableLocations: (state) => {
-            const locations = [...new Set(state.allCoaches.map(coach => coach.location))]
+            const locations = [...new Set(state.allCoaches.map(coach => coach.city || coach.location).filter(Boolean))]
             return locations.sort()
         },
 
@@ -105,9 +109,12 @@ export const useCoachesStore = defineStore({
                     throw new Error(`API fout: ${response.status}`)
                 }
                 const data = await response.json()
-                this.allCoaches = data.coaches
+                // Keep coaches fetched one by one (deep link) that are not in the list
+                const listedIds = new Set(data.coaches.map(c => c.id))
+                this.allCoaches = [...data.coaches, ...this.allCoaches.filter(c => !listedIds.has(c.id))]
             } catch (err) {
-                this.error = err.message || 'Kon coaches niet laden'
+                // Show a Dutch message, never the raw browser error
+                this.error = 'Kon de coaches niet laden. Controleer je internetverbinding en probeer het opnieuw.'
             } finally {
                 this.loading = false
             }
@@ -124,7 +131,7 @@ export const useCoachesStore = defineStore({
             try {
                 const response = await fetch(`/api/coaches?id=${id}`)
                 if (!response.ok) {
-                    throw new Error(`Coach niet gevonden`)
+                    throw new Error(response.status === 404 ? 'not-found' : 'load-failed')
                 }
                 const data = await response.json()
                 // Merge fetched coach into allCoaches if not already present
@@ -133,7 +140,9 @@ export const useCoachesStore = defineStore({
                 }
                 return data
             } catch (err) {
-                this.error = err.message || 'Kon coach niet laden'
+                this.error = err.message === 'not-found'
+                    ? 'Coach niet gevonden'
+                    : 'Kon de coach niet laden. Controleer je internetverbinding en probeer het opnieuw.'
                 return null
             } finally {
                 this.loading = false
@@ -200,9 +209,8 @@ export const useCoachesStore = defineStore({
             })
 
             // Sort by match score and take top matches
-            this.matchedCoaches = scoredCoaches
-                .sort((a, b) => b.matchScore - a.matchScore)
-                .slice(0, 8) // Show top 8 matches
+            this.rankedCoaches = scoredCoaches.sort((a, b) => b.matchScore - a.matchScore)
+            this.matchedCoaches = this.rankedCoaches.slice(0, 8) // Show top 8 matches
         },
 
         /**
