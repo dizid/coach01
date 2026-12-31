@@ -22,7 +22,7 @@
             <svg class="w-6 h-6 text-accent-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
             </svg>
-            <span class="font-medium">{{ coachesStore.allCoaches.length || '' }} gecertificeerde coaches</span>
+            <span class="font-medium">Coaches door heel Nederland</span>
           </div>
           <div class="flex items-center gap-2">
             <svg class="w-6 h-6 text-accent-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -82,7 +82,7 @@
             </div>
             <h3 class="text-xl font-semibold text-neutral-800 mb-3">Ontvang matches</h3>
             <p class="text-neutral-600">
-              Ons slimme algoritme matcht je met coaches die perfect passen bij jouw behoeften.
+              Ons slimme algoritme matcht je met coaches die passen bij jouw behoeften.
             </p>
           </div>
 
@@ -124,6 +124,13 @@
               <div class="h-4 bg-neutral-100 rounded animate-pulse w-full"></div>
             </div>
           </div>
+        </div>
+
+        <div v-else-if="coachesStore.error && topCoaches.length === 0" role="alert" class="text-center">
+          <p class="text-red-600 mb-4">{{ coachesStore.error }}</p>
+          <button @click="coachesStore.fetchCoaches()" class="text-primary-600 font-medium underline py-2">
+            Probeer opnieuw
+          </button>
         </div>
 
         <div v-else class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
@@ -204,8 +211,8 @@
               </div>
             </div>
             <div>
-              <h3 class="font-semibold text-lg text-neutral-800 mb-2">Gecertificeerde professionals</h3>
-              <p class="text-neutral-600">Alle coaches zijn gecertificeerd en hebben bewezen expertise.</p>
+              <h3 class="font-semibold text-lg text-neutral-800 mb-2">Beoordelingen per coach</h3>
+              <p class="text-neutral-600">Je ziet bij elke coach de beoordeling en het aantal reviews.</p>
             </div>
           </div>
 
@@ -218,8 +225,8 @@
               </div>
             </div>
             <div>
-              <h3 class="font-semibold text-lg text-neutral-800 mb-2">Snelle respons</h3>
-              <p class="text-neutral-600">De meeste coaches reageren binnen 24 uur op je aanvraag.</p>
+              <h3 class="font-semibold text-lg text-neutral-800 mb-2">Direct contact</h3>
+              <p class="text-neutral-600">Stuur je aanvraag rechtstreeks via het profiel van de coach.</p>
             </div>
           </div>
 
@@ -233,7 +240,7 @@
             </div>
             <div>
               <h3 class="font-semibold text-lg text-neutral-800 mb-2">100% vrijblijvend</h3>
-              <p class="text-neutral-600">Geen verplichtingen. Neem eerst kennismakingsgesprek.</p>
+              <p class="text-neutral-600">Geen verplichtingen. Plan eerst een kennismakingsgesprek.</p>
             </div>
           </div>
         </div>

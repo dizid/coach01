@@ -277,6 +277,11 @@
 
       </div>
 
+      <!-- Shown when the coaches could not be loaded after submitting -->
+      <p v-if="coachesStore.error" role="alert" class="mt-4 text-center text-red-600">
+        {{ coachesStore.error }}
+      </p>
+
       <!-- Satisfaction Summary (shown on step 1) -->
       <div v-if="currentStep === 1" class="mt-6 bg-white rounded-2xl shadow-soft p-6 animate-fade-in">
         <div class="flex items-center justify-between">
@@ -374,9 +379,13 @@ const submitQuestionnaire = async () => {
   // Run matching algorithm
   coachesStore.matchCoaches(userAnswers)
 
-  // Apply optional filters if provided
-  if (questionStore.preferredLocation) {
-    coachesStore.updateFilters({ location: questionStore.preferredLocation })
+  // Apply optional filters if provided. Filters from an earlier run are cleared first.
+  coachesStore.resetFilters()
+  // Only filter on a place we have coaches in ("Online" or a typo would hide everyone)
+  const wantedPlace = questionStore.preferredLocation.trim().toLowerCase()
+  const knownPlace = coachesStore.availableLocations.find(place => place.toLowerCase() === wantedPlace)
+  if (knownPlace) {
+    coachesStore.updateFilters({ location: knownPlace })
   }
   if (questionStore.preferredPrice && questionStore.preferredPrice !== 'unlimited') {
     coachesStore.updateFilters({ maxPrice: parseInt(questionStore.preferredPrice) })
@@ -384,7 +393,7 @@ const submitQuestionnaire = async () => {
 
   isSubmitting.value = false
 
-  // Don't show email gate if coaches failed to load
+  // Don't show email gate if coaches failed to load (the error is shown under the button)
   if (coachesStore.allCoaches.length === 0) {
     return
   }
